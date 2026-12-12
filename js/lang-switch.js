@@ -49,6 +49,8 @@
     setText('nav.news',         t.nav.news);
     setText('nav.participate',  t.nav.participate);
     setText('nav.join',         t.nav.join);
+    setText('nav.academy',      t.nav.academy);
+    setText('nav.beta',         t.nav.beta);
     setText('breadcrumb.home',  t.nav.home);
 
     /* ---- Global: footer ---- */

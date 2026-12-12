@@ -9,6 +9,8 @@ const translations = {
       publications: 'Publications',
       news:         'News',
       participate:  'Participate',
+      academy:      'Academy',
+      beta:         'Beta',
       join:         'Join Us'
     },
     index: {
@@ -164,6 +166,8 @@ const translations = {
       publications: '论文成果',
       news:         '新闻动态',
       participate:  '参与须知',
+      academy:      '分期学院',
+      beta:         '内测',
       join:         '加入我们'
     },
     index: {
