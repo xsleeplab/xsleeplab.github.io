@@ -11,12 +11,20 @@
     en: {
       checking: 'Checking Academy availability…',
       ready: 'The Academy is online.',
-      offline: 'The beta service is unavailable. Check your connection or try again during a testing session.'
+      reconnect: 'The connection was interrupted. Trying again…',
+      network: 'Your device appears to be offline. We’ll check again when it reconnects.',
+      directory: 'Could not read the Academy address from the lab website. Please check again.',
+      changed: 'The Academy address has changed. Please check again for the current address.',
+      offline: 'The lab site is available, but this browser could not reach the Academy. Try another network or check again later.'
     },
     zh: {
       checking: '正在检测学院服务…',
       ready: '学院服务已开启。',
-      offline: '暂时无法连接内测服务。请检查网络，或在实验室开放内测时重试。'
+      reconnect: '连接暂时中断，正在自动重试…',
+      network: '设备似乎已断网，恢复联网后将自动检测。',
+      directory: '暂时无法从官网读取学院地址，请重新检测。',
+      changed: '学院地址正在更新，请稍后重新检测。',
+      offline: '官网可以打开，但当前浏览器暂时连不上学院。请换个网络或稍后重新检测。'
     }
   };
   let lang = 'en';
@@ -27,7 +35,7 @@
     document.title = byId('title').textContent + ' | X-Sleep Lab';
     language.textContent = lang === 'zh' ? 'EN' : '中文';
     language.lang = lang === 'zh' ? 'en' : 'zh-CN';
-    status.textContent = messages[lang][status.dataset.state];
+    status.textContent = messages[lang][status.dataset.reason || status.dataset.state];
   }
   language.addEventListener('click', () => {
     lang = lang === 'zh' ? 'en' : 'zh';
@@ -54,45 +62,68 @@
   }
   ['eeg', 'eog', 'emg'].forEach((id, j) => byId(id).setAttribute('d', lines[j].join('')));
 
-  let active;
-  function display(state, origin) {
+  let active, retryTimer, lastCheck = 0;
+  const delays = [1200, 3200];
+  function display(state, origin, reason = state) {
     status.dataset.state = state;
-    status.textContent = messages[lang][state];
+    status.dataset.reason = reason;
+    status.textContent = messages[lang][reason];
     login.hidden = state !== 'ready';
     retry.hidden = state !== 'offline';
     if (state === 'ready') login.href = origin + '/';
     else login.removeAttribute('href');
   }
-  async function read(url, mode, controller) {
-    const timer = setTimeout(() => controller.abort(), 8000);
+  async function read(url, mode, controller, timeout) {
+    const timer = setTimeout(() => controller.abort(), timeout);
     try {
       const response = await fetch(url, {
         method: 'GET', cache: 'no-store', redirect: 'error', credentials: 'omit',
         referrerPolicy: 'no-referrer', signal: controller.signal, mode
       });
-      if (!response.ok) throw Error();
+      if (!response.ok) throw Object.assign(Error(), { status: response.status });
       return await response.json();
     } finally { clearTimeout(timer); }
   }
-  async function check() {
+  function cancel() {
+    clearTimeout(retryTimer);
     active?.abort();
+    active = null;
+  }
+  async function check(attempt = 0) {
+    cancel();
+    lastCheck = Date.now();
     const controller = new AbortController();
     active = controller;
-    display('checking');
+    const timeout = attempt ? 12000 : 8000;
+    display('checking', null, attempt ? 'reconnect' : 'checking');
+    let reason = 'directory';
     try {
-      const { origin, key } = await read('academy-endpoint.json?t=' + Math.floor(Date.now() / 30000), 'same-origin', controller);
+      // A deployment can change during a retry. Always resolve the current
+      // directory first, and never offer a stale or unverified login URL.
+      const { origin, key } = await read('academy-endpoint.json?t=' + lastCheck, 'same-origin', controller, timeout);
       if (typeof origin !== 'string' || !/^https:\/\/[a-z0-9-]+\.trycloudflare\.com$/.test(origin) ||
           new URL(origin).origin !== origin || typeof key !== 'string' || !/^[0-9a-f]{32}$/.test(key)) throw Error();
-      const result = await read(origin + '/api/availability', 'cors', controller);
-      if (result.ready !== true || result.key !== key || controller.signal.aborted) throw Error();
+      if (active !== controller) return;
+      reason = 'offline';
+      const result = await read(origin + '/api/availability', 'cors', controller, timeout);
+      if (result.key !== key) { reason = 'changed'; throw Error(); }
+      if (result.ready !== true || controller.signal.aborted) throw Error();
       if (active === controller) display('ready', origin);
-    } catch {
-      if (active === controller) display('offline');
+    } catch (error) {
+      if (active !== controller) return;
+      if (attempt < delays.length && error.status !== 429) {
+        display('checking', null, 'reconnect');
+        retryTimer = setTimeout(() => check(attempt + 1), delays[attempt]);
+      } else display('offline', null, reason);
     }
   }
-  retry.addEventListener('click', check);
-  window.addEventListener('offline', () => { active?.abort(); display('offline'); });
-  window.addEventListener('online', check);
+  retry.addEventListener('click', () => check());
+  window.addEventListener('offline', () => { cancel(); display('offline', null, 'network'); });
+  window.addEventListener('online', () => check());
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || status.dataset.state === 'checking') return;
+    if (Date.now() - lastCheck > (login.hidden ? 5000 : 120000)) check();
+  });
   window.addEventListener('pageshow', event => { if (event.persisted) check(); });
   check();
 })();
