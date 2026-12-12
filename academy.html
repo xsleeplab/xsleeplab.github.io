@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex,nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://*.trycloudflare.com">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; form-action 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'">
   <title>Sleep Scoring Academy | X-Sleep Lab</title>
   <link rel="icon" href="favicon.png">
   <link rel="stylesheet" href="css/academy.css">
-  <script defer src="js/academy.js?v=20261212-reconnect"></script>
+  <script defer src="js/academy.js?v=20261212-scf"></script>
 </head>
 <body>
   <header>
@@ -25,10 +25,8 @@
       <h1 id="title" data-zh="睡眠分期学院">Sleep Scoring Academy</h1>
       <p class="intro" data-zh="对照真实睡眠波形，练习逐窗分期。遇到有争议的判断，欢迎告诉我们你看到了什么。">Practice scoring real sleep recordings, one epoch at a time. If you disagree with a score, tell us what you see.</p>
       <div class="access">
-        <div role="status" id="academy-status" data-state="checking" aria-live="polite"></div>
-        <a id="academy-login" class="action" rel="noopener noreferrer" hidden><span data-zh="前往学院登录">Continue to sign in</span><span aria-hidden="true">→</span></a>
-        <button id="academy-retry" type="button" class="action" data-zh="重新检测" hidden>Check again</button>
-        <noscript>Please enable JavaScript to check availability. 请启用 JavaScript 检测内测服务。</noscript>
+        <a id="academy-login" class="action" href="/scoring/" rel="noopener noreferrer"><span data-zh="前往学院登录">Continue to sign in</span><span aria-hidden="true">→</span></a>
+        <noscript>Please enable JavaScript to sign in. 请启用 JavaScript 后登录。</noscript>
       </div>
     </section>
     <figure>

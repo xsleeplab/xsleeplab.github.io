@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-UTRPBEnsbYU98GI6nkNhxCMyqGXe/BA1yePNaybtMn4='; style-src 'self' 'sha256-TG7JAh/UVrl29xRBJWkYqzSLj2O5rcNXPFgizoXnxgw='; connect-src https://1301866011-ic8x389wkc.ap-beijing.tencentscf.com; img-src 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#163c48">
+  <title>X-SleepLab · 睡眠分期学院</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="atlas.css">
+  <link rel="stylesheet" href="feedback.css">
+  <link rel="stylesheet" href="home.css">
+  <link rel="stylesheet" href="desk.css">
+  <script defer src="home.js"></script>
+  <script defer src="atlas.js"></script>
+  <script defer src="feedback.js"></script>
+  <script defer src="measure.js"></script>
+  <script defer src="desk.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">∿</span><span>X-SleepLab <small>SCORING ACADEMY</small></span></div>
+  <div class="account" id="account" hidden><span id="student-name"></span><button id="logout" class="quiet">退出</button></div>
+</header>
+<main>
+  <p id="global-error" class="message error" role="alert" hidden></p>
+  <section id="login-screen" class="login-screen" hidden>
+    <div class="login-intro">
+      <div class="eyebrow">X-SLEEP LAB · LEARNING STUDIO</div>
+      <h1>从真实波形开始，<br>学会睡眠分期。</h1>
+      <p>以脑电、眼电与肌电联合识别 W、N1、N2、N3、REM。</p>
+      <svg class="login-signal" viewBox="0 0 440 78" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true">
+        <path d="M1 39H439M56 6V72M138 6V72M220 6V72M302 6V72M384 6V72" opacity=".18" stroke-dasharray="2 4"/>
+        <path d="M2 38q6 -5 12 0t12 0Q36 31 47 40T68 39C84 29 88 9 109 9S143 66 166 66S196 31 213 39Q221 43 229 39T245 39
+                 C249 48 253 30 257 39S265 24 269 39S277 15 281 39S289 7 293 39S301 1 305 39S313 0 317 39S325 3 329 39S337 9 341 39S349 17 353 39S361 25 365 39S373 31 377 39
+                 Q383 45 391 39T407 39T423 39T438 39" stroke-width="2"/>
+      </svg>
+      <div class="montage-legend"><span class="dot eeg">EEG × 6</span><span class="dot eog">EOG</span><span class="dot emg">EMG</span></div>
+      <div class="preview-note">真实 PSG · 30 s 窗 · 独立评分</div>
+    </div>
+    <form class="panel login-card" id="login-form" method="post">
+      <h2>内测登录</h2>
+      <p class="secondary">请使用实验室分配的个人账号。登录后可逐题向教研组反馈。</p>
+      <label for="student">学员编号</label>
+      <input id="student" name="student" autocomplete="username" required maxlength="40" pattern="[A-Za-z0-9][A-Za-z0-9_.\-]{0,39}" placeholder="请输入学员编号">
+      <label for="password">登录密码</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required placeholder="请输入密码">
+      <button class="primary" id="login-button" type="submit">进入学院</button>
+    </form>
+  </section>
+  <section id="menu-screen" hidden>
+    <div id="home-hub">
+      <div class="hub-intro">
+        <div class="eyebrow">X-SLEEP LAB · 五期训练</div>
+        <h1>睡眠分期学院</h1>
+        <p id="academy-intro">初次学习可以从第一项开始。熟悉波形后，试试五期混合测验。</p>
+        <div id="study-path" hidden></div>
+        <p id="beta-note" hidden>内测期间，遇到有疑问的题目请点「反馈本题」。意见会附上学员编号和题目位置，供教研组复核，不影响成绩。</p>
+      </div>
+      <p id="home-loading" role="status">正在准备学习模块…</p>
+      <button type="button" class="quiet" id="home-retry" hidden>重新加载</button>
+      <div id="home-personal" hidden>
+        <div id="draft-panel" hidden>
+          <div><strong id="draft-title"></strong><p class="secondary" id="draft-detail"></p></div>
+          <button type="button" id="resume-exam" class="primary">继续答题</button>
+          <button type="button" id="discard-exam" class="quiet">放弃本卷</button>
+        </div>
+        <button type="button" class="quiet" id="open-history" aria-haspopup="dialog" hidden>我的记录 ↗</button>
+      </div>
+      <nav id="home-grid" aria-label="选择学习模块" hidden>
+        <button type="button" class="entry" id="entry-primer" aria-controls="panel-primer" hidden>
+          <span class="entry-top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 9Q10 5 3 7v18q7-2 13 2 6-4 13-2V7q-7-2-13 2v18M7 12l5 1M7 17l5 1M20 13l5-1M20 18l5-1"/></svg><span id="count-primer"></span></span>
+          <strong>图示微课</strong>
+          <span class="entry-detail">先看真实波形，认清脑电节律、眼动和颏肌活动，再做情境题。</span>
+          <span class="entry-go" aria-hidden="true">进入<span>→</span></span>
+        </button>
+        <button type="button" class="entry" id="entry-atlas" aria-controls="panel-atlas" hidden>
+          <span class="entry-top"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="22" rx="3"/><path d="M3 17h5l3-5 4 10 4-13 3 8h7"/></svg><span id="count-atlas"></span></span>
+          <strong>真实波形图解</strong>
+          <span class="entry-detail">放大关键片段，并排比较 N1、N2 和 REM。</span>
+          <span class="entry-go" aria-hidden="true">进入<span>→</span></span>
+        </button>
+        <button type="button" class="entry" id="entry-learn" aria-controls="panel-learn" hidden>
+          <span class="entry-top"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="14" cy="14" r="10"/><path d="m21 21 7 7M8 15h3l2-5 3 8 2-4h2"/></svg><span id="count-learn"></span></span>
+          <strong>分期练习</strong>
+          <span class="entry-detail">五期混练或专练易混阶段，每答一题看一次解析。</span>
+          <span class="entry-go" aria-hidden="true">进入<span>→</span></span>
+        </button>
+        <button type="button" class="entry" id="entry-random" aria-controls="panel-random" hidden>
+          <span class="entry-top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M11 6H7q-2 0-2 2v19q0 2 2 2h18q2 0 2-2V8q0-2-2-2h-4M11 18l3 3 7-8"/><rect x="11" y="3" width="10" height="6" rx="2"/></svg><span id="count-random"></span></span>
+          <strong>五期混合测验</strong>
+          <span class="entry-detail">独立完成一套题，交卷后查看各期正确率和错因。</span>
+          <span class="entry-go" aria-hidden="true">进入<span>→</span></span>
+        </button>
+        <button type="button" class="entry" id="entry-continuous" aria-controls="panel-continuous" hidden>
+          <span class="entry-top"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 5v22h25M4 10h6v6h5v6h6V12h7M10 24v3M16 24v3M22 24v3"/></svg><span id="count-continuous"></span></span>
+          <strong>连续记录评分</strong>
+          <span class="entry-detail">跟随同一个人的记录，观察睡眠阶段如何过渡。</span>
+          <span class="entry-go" aria-hidden="true">进入<span>→</span></span>
+        </button>
+      </nav>
+      <p id="home-note" hidden></p>
+      <div id="study-storage" hidden></div>
+    </div>
+    <div id="home-bar" hidden>
+      <button type="button" class="quiet" id="home-back">← 返回首页</button>
+      <h1 id="module-name" tabindex="-1"></h1>
+    </div>
+    <div id="panel-primer" hidden>
+      <p id="primer-status" role="status">正在加载微课…</p>
+      <section id="primer" hidden></section>
+    </div>
+    <div id="panel-atlas" hidden><section id="atlas" hidden aria-label="真实波形图解"></section></div>
+    <div id="training-tools" hidden>
+      <article class="panel mode-card" id="panel-learn" hidden>
+        <h2>点选练习，即可开始</h2>
+        <p>先看完整 30 秒。需要时可提前查看前后窗，作答后再对照参考与提示。</p>
+        <div id="learn-distribution" hidden></div>
+        <div id="study-lessons" hidden></div>
+        <label for="lesson" id="learn-count">选择练习</label>
+        <select id="lesson"></select>
+        <button class="primary mode-start" data-mode="learn">开始学习</button>
+      </article>
+      <article class="panel mode-card" id="panel-random" hidden>
+        <h2>点选题量，开始测验</h2>
+        <p>每套都有 W、N1、N2、N3、REM。独立完成，交卷后看各期正确率和混淆方向。</p>
+        <div class="mode-meta" id="random-count"></div>
+        <div id="study-quizzes" hidden></div>
+        <label id="quiz-label" for="quiz-size" hidden>选择题量</label><select id="quiz-size" hidden></select>
+        <button class="primary mode-start" data-mode="random">开始测验</button>
+      </article>
+      <article class="panel mode-card" id="panel-continuous" hidden>
+        <h2>选择一段记录</h2>
+        <p>每段连续 12 分钟，提交前可改判。分歧窗只用于讨论。</p>
+        <label for="continuous-case">选择记录</label>
+        <select id="continuous-case"></select>
+        <button class="primary mode-start" data-mode="continuous">开始连续评分</button>
+      </article>
+    <section class="panel training-policy">
+      <h2>哪些窗计分？</h2>
+      <p id="practice-policy" hidden>练习按首次选择统计，测验按交卷时的选择统计。交卷后只保留成绩汇总。讨论练习只记完成量。</p>
+      <p id="draft-note" hidden>个人账号可在开卷后 3 小时内恢复一份未交测验。系统会暂存题序和已保存的选择。交卷或放弃后清除草稿。</p>
+      <p>仅统计通过基础信号筛查、BOAS 人工共识与三种模型（Bitbrain AI PSG、YASA、AnySleep）都一致，且没有实验室人工异议的窗口。信号待查、证据缺失或有分歧时，不判对错。</p>
+      <p class="secondary">一致窗通常较容易。得分反映你与这部分参考的符合程度，不能推算整夜表现。模型可能共同出错，不能代替独立人工复核。</p>
+    </section>
+    </div>
+    <p class="education-note">本学院用于睡眠分期教学训练，不作临床诊断。</p>
+  </section>
+  <section id="attempt-screen" hidden>
+    <div class="attempt-header">
+      <div class="attempt-heading"><button id="back-menu" class="quiet">← 返回首页</button><div><div id="mode-label" class="eyebrow"></div><h1 id="epoch-title">第 1 窗</h1></div></div>
+      <div class="desk-actions">
+        <label class="check" id="auto-wrap" hidden><input id="auto-advance" type="checkbox">答后自动下一窗</label>
+        <button type="button" class="quiet" id="jump-unscored" hidden>下一未评窗</button>
+        <button type="button" class="quiet" id="rule-open" aria-haspopup="dialog">规则速查</button>
+        <button type="button" class="quiet" id="key-open" aria-haspopup="dialog" aria-keyshortcuts="?">快捷键 ?</button>
+      </div>
+      <div class="progress-area"><span id="progress-label" aria-live="polite"></span><progress id="progress" value="0" max="1" aria-label="评分完成进度"></progress></div>
+    </div>
+    <div class="workbench" id="workbench">
+      <section class="panel waveform-panel" aria-label="原始多导联 PSG 波形">
+        <div class="wave-head">
+          <div class="wave-montage"><h2 id="wave-title">PSG 原始信号</h2><p id="montage-info" class="secondary"></p></div>
+          <div id="context-panel" class="context-panel" hidden>
+            <div class="context-buttons" role="group" aria-label="查看相邻真实波形，时间相对本题起点" aria-describedby="context-status">
+              <button type="button" id="context-before" class="quiet" aria-pressed="false">前 30 秒</button>
+              <button type="button" id="context-target" class="quiet" aria-pressed="true">本题</button>
+              <button type="button" id="context-after" class="quiet" aria-pressed="false">后 30 秒</button>
+            </div>
+          </div>
+        </div>
+        <div class="toolbar" aria-label="波形显示选项">
+          <label>时间窗 <select id="zoom"><option value="30">30 s</option><option value="10">10 s</option><option value="5">5 s</option></select></label>
+          <label>起点 <select id="window-start"><option value="0">0 s</option></select></label>
+          <label>增益 <select id="gain"><option value=".25">0.25×</option><option value=".33">0.33×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+          <label>行高 <select id="density"><option value="fit">自动</option><option value="64">标准</option><option value="90">细节</option></select></label>
+          <label class="check" title="用每个导联在 30 秒内的平均值作为显示基线"><input type="checkbox" id="center" checked> 居中</label>
+          <label class="check"><input type="checkbox" id="wide"> 全宽</label>
+          <label class="check" title="F3 与 F4 显示基线上下各 37.5 µV，两条虚线相距 75 µV"><input type="checkbox" id="frontal-scale"> 75 µV 标尺</label>
+          <label class="check"><input type="checkbox" id="low-glare"> 低眩光</label>
+        </div>
+        <div class="plot-wrapper">
+          <canvas id="waveform" role="img" aria-label="当前窗多导联脑电、眼电和肌电波形" hidden></canvas>
+          <p id="wave-loading" class="wave-loading" role="status">正在加载波形…</p>
+        </div>
+        <p class="secondary context-status" id="context-status" role="status"></p>
+        <div id="measure-panel"></div>
+        <p id="wave-note" class="secondary wave-note" aria-live="polite"></p>
+      </section>
+      <div class="review-rail">
+      <aside class="panel scoring-panel">
+        <h2 id="scoring-heading">判断睡眠期</h2>
+        <p class="secondary" id="scoring-instruction">为当前 30 秒窗选择唯一分期。</p>
+        <div class="stage-buttons" id="stage-buttons" aria-label="睡眠分期">
+          <button data-stage="W" class="stage stage-w" aria-keyshortcuts="W 0" aria-pressed="false"><b>W</b><span>清醒</span><kbd>0</kbd></button>
+          <button data-stage="N1" class="stage stage-n1" aria-keyshortcuts="1" aria-pressed="false"><b>N1</b><span>浅睡 1</span><kbd>1</kbd></button>
+          <button data-stage="N2" class="stage stage-n2" aria-keyshortcuts="2" aria-pressed="false"><b>N2</b><span>浅睡 2</span><kbd>2</kbd></button>
+          <button data-stage="N3" class="stage stage-n3" aria-keyshortcuts="3" aria-pressed="false"><b>N3</b><span>慢波睡眠</span><kbd>3</kbd></button>
+          <button data-stage="REM" class="stage stage-rem" aria-keyshortcuts="R 4" aria-pressed="false"><b>REM</b><span>快速眼动</span><kbd>4</kbd></button>
+        </div>
+
+        <p id="feedback" class="message" role="status" hidden></p>
+        <div id="guided-focus" hidden>
+          <button id="focus-zoom" class="quiet" type="button"></button>
+          <p class="secondary" id="focus-note"></p>
+        </div>
+        <button id="evidence-jump" class="quiet" hidden>查看本窗标注证据 ↓</button>
+        <div class="nav-buttons">
+          <button id="previous" class="quiet">← 上一窗</button>
+          <button id="next" class="quiet">下一窗 →</button>
+        </div>
+        <p id="save-status" class="secondary save-status" role="status"></p>
+        <div id="note-epoch" hidden></div>
+        <button id="submit" class="primary">提交评分</button>
+        <p class="secondary" id="submit-note"></p>
+      </aside>
+    <section id="evidence-panel" class="panel evidence-panel" aria-labelledby="evidence-title" hidden>
+      <div class="section-heading">
+        <h2 id="evidence-title">本窗标注证据</h2>
+        <button id="dispute" class="quiet dispute-button" type="button" aria-pressed="false">标记疑义</button>
+      </div>
+      <div class="evidence-summary">
+        <div><span>我的评分</span><strong id="evidence-own">—</strong></div>
+        <div><span>人工共识</span><strong id="evidence-consensus">—</strong></div>
+        <div><span id="grade-label">本次评分参考</span><strong id="evidence-reference">—</strong></div>
+      </div>
+      <p id="evidence-disagreement" class="message" role="status"></p>
+      <div class="evidence-lists">
+        <div><h3>逐位人工评分</h3><ul id="evidence-scorers" class="source-list"></ul></div>
+        <div><h3>算法预测</h3><ul id="evidence-models" class="source-list"></ul><p id="evidence-model-note" class="secondary" hidden></p></div>
+      </div>
+      <details class="evidence-source-note">
+        <summary>参考标签来源说明</summary>
+        <p class="secondary">BOAS v1.1.3 的三位专家依据 PSG 独立评分，至少两位一致即形成共识。若三位均不同，由第四位专家裁决。数据集发布人工共识标签 stage_hum，并未发布原始逐位标签。Bitbrain AI PSG 使用人工共识标签训练。算法仅作对照，不计入人工投票。其他人工评分按来源单独列出。</p>
+      </details>
+      <div class="dispute-actions"><span class="secondary">匿名反馈码：<code id="feedback-code">—</code></span><button id="copy-code" class="quiet" type="button">复制反馈码</button><button id="export-disputes" class="quiet" type="button">导出疑义清单 CSV</button></div>
+      <p id="dispute-status" class="secondary" role="status"></p>
+    </section>
+      </div>
+    </div>
+    <section class="panel timeline-panel">
+      <div class="section-heading"><h2 id="timeline-title">我的评分进度</h2><span class="secondary">点击任一窗口复查 · 灰色为尚未评分</span></div>
+      <div id="step-plot" hidden></div>
+      <div id="timeline" class="timeline" aria-label="本人已填评分"></div>
+      <div class="trajectory-legend" aria-label="本人填写的睡眠期色标">
+        <span class="stage-w">W</span><span class="stage-n1">N1</span><span class="stage-n2">N2</span><span class="stage-n3">N3</span><span class="stage-rem">REM</span><span class="stage-unanswered">未评分</span>
+      </div>
+    </section>
+  </section>
+  <section id="result-screen" hidden>
+    <div class="panel result-card"><div class="eyebrow">SESSION COMPLETE</div><h1 id="result-title">训练已提交</h1>
+      <p id="coverage" class="message"></p>
+      <div id="result-heading" class="section-heading result-heading"><div><h2>各睡眠期正确率</h2><p class="secondary">以该期纳入计分的参考窗为分母。无样本时留空，题量少时请结合命中数看。</p></div></div>
+      <div id="result-table-wrap" class="result-table-wrap"><table class="result-table">
+        <thead><tr><th scope="col">参考分期</th><th scope="col">正确 / 有效题数</th><th scope="col">正确率</th></tr></thead>
+        <tbody id="stage-results"></tbody>
+      </table></div>
+      <div id="overall-result" class="overall-result"><div><span class="secondary">总体正确率 · 仅计分窗</span><p id="score-detail"></p></div><strong id="accuracy"></strong></div>
+      <div id="agreement" hidden></div>
+      <div id="final-plot" hidden></div>
+      <div class="result-evidence"><h2 id="reflection">参考证据对照</h2><p id="result-evidence-summary" class="secondary"></p><p id="result-evidence-misses" class="secondary"></p></div>
+      <div id="stage-insights" hidden></div>
+      <div id="review-links" class="result-actions"></div>
+      <div class="result-actions"><button id="result-review" class="primary">逐窗复核</button><button id="result-back" class="quiet">返回首页</button></div>
+    </div>
+  </section>
+  <p id="boot-status" class="message" role="status">正在连接学院…</p>
+</main>
+<dialog id="desk-dialog" aria-labelledby="desk-dialog-title">
+  <div class="desk-heading"><h2 id="desk-dialog-title">学习工具</h2><button type="button" class="quiet" id="desk-close">关闭</button></div>
+  <div id="desk-body"></div>
+</dialog>
+<footer>X-SleepLab · Sleep Scoring Academy</footer>
+</body>
+</html>

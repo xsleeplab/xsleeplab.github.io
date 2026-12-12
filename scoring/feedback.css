@@ -1,0 +1,37 @@
+#stage-insights{min-width:0;color:#19353e;font-size:14px}
+#stage-insights .si-focus{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+  gap:7px 12px;background:#f2f8f8;border:1px solid #cee2e2;
+  border-inline-start:4px solid #13777a;border-radius:9px;padding:12px 14px
+}
+#stage-insights .si-intro{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 12px}
+#stage-insights .si-title{font-size:16px;line-height:1.45;color:#154953}
+#stage-insights .si-count{font-size:13px;color:#45626a}
+#stage-insights .si-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#stage-insights .si-actions:empty{display:none}
+#stage-insights .si-actions :is(select,button){width:auto;min-height:36px;padding:6px 10px;font-size:13px}
+#stage-insights .si-open{color:#fff;border-color:#006f73;background:#006f73}
+#stage-insights .si-open:hover{background:#05575a}
+#stage-insights .si-tip{grid-column:1/-1;line-height:1.7;margin:0;color:#315260}
+#stage-insights .si-focus+details{margin-block-start:6px}
+#stage-insights summary{color:#006367;font-weight:650;cursor:pointer;padding:8px 2px}
+#stage-insights summary:focus-visible{outline:3px solid #31959b;outline-offset:2px}
+#stage-insights .si-legend{font-size:13px;color:#4d6771;margin:0 0 8px;line-height:1.6}
+#stage-insights table{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums}
+#stage-insights :is(td,th){border-radius:5px;text-align:center;line-height:1.3;height:36px;padding:0}
+#stage-insights th{background:#f1f5f7;font-weight:650;font-size:13px;color:#3b5964;padding:3px}
+#stage-insights thead th:first-child{font-size:12px}
+#stage-insights .si-hit{background:var(--correct);color:white;font-weight:750}
+#stage-insights .si-zero{background:#f6f8fa;color:#596d77}
+#stage-insights .si-empty{color:#71828b}
+#stage-insights .si-miss{width:100%;min-height:36px;padding:4px 0;border-radius:5px;border:1px solid #e9c38c;background:#fff2de;color:#864309}
+#stage-insights .si-miss:hover{background:#ffe4b8}
+#stage-insights .si-miss[aria-pressed=true]{background:#8e4a12;color:#fff;border-color:#8e4a12}
+@media(max-width:580px){
+  #stage-insights .si-focus{grid-template-columns:minmax(0,1fr);padding:11px}
+  #stage-insights .si-actions{grid-row:3}
+  #stage-insights .si-title{font-size:15px}
+  #stage-insights :is(th,td){font-size:12px}
+  #stage-insights thead th:first-child{font-size:11px}
+  #stage-insights table{border-spacing:2px}
+}
