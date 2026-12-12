@@ -182,7 +182,7 @@
     return !hasDrafts(epochOnly)||window.confirm('还有未提交或未确认收到的反馈。离开会清除这些草稿，确定继续？');
   }
   window.addEventListener('beforeunload',event=>{
-    if(hasDrafts()){event.preventDefault();event.returnValue=true;}
+    if(hasDrafts()||quizUnsaved()){event.preventDefault();event.returnValue=true;}
   });
   function questionNote(target,label){
     const key=JSON.stringify(target),cached=questionEditors.get(key);
@@ -277,8 +277,8 @@
     if($('quiz-size'))$('quiz-size').disabled=busy||!options;
     $('focus-zoom').disabled=busy||viewSide()!=='target';
     $('login-button').disabled=busy;
-    $('logout').disabled=busy;
-    $('back-menu').disabled=busy;
+    $('logout').disabled=busy||quizSaving();
+    $('back-menu').disabled=busy||quizSaving();
     $('result-back').disabled=busy;
     $('result-review').disabled=busy||!attempt?.submitted;
     modeButtons.forEach(b=> {
@@ -288,10 +288,10 @@
       b.disabled = busy || !enabled;
     });
     $('continuous-case').disabled=busy||!options?.continuous?.length;
-    stageButtons.forEach(b=>b.disabled=busy||!attempt||!epoch||attempt.submitted||attempt.confirming||viewSide()!=='target');
+    stageButtons.forEach(b=>b.disabled=busy||!attempt||!!attempt.quiz?.blocked||!epoch||attempt.submitted||attempt.confirming||viewSide()!=='target');
     $('previous').disabled=busy||!attempt||attempt.index<=0;
     $('next').disabled=busy||!attempt||attempt.index>=attempt.count-1;
-    $('submit').disabled=busy||!attempt||attempt.submitted||attempt.answers.filter(Boolean).length!==attempt.count;
+    $('submit').disabled=busy||quizUnsaved()||!attempt||attempt.submitted||attempt.answers.filter(Boolean).length!==attempt.count;
     const item=currentFeedback();
     $('dispute').disabled=busy||!item?.code;
     $('copy-code').disabled=busy||!item?.code;
@@ -629,6 +629,11 @@
         number.textContent=(i+1)+' · '+note;
         b.title+=' · '+note;b.setAttribute('aria-label',b.title);
       }
+      if(attempt.quiz?.failed.has(i)){
+        number.textContent=(i+1)+' !';
+        b.title+=' · 未确认保存，请点击核对';
+        b.setAttribute('aria-label',b.title);
+      }
       if (i===attempt.index) b.setAttribute('aria-current','true');
       b.addEventListener('click',()=>goto(i)); fragment.append(b);
     }
@@ -699,7 +704,7 @@
   }
   async function loadEpoch(index,firstWave) {
     // Do not replace the currently visible epoch until the next one succeeds.
-    const savedAttempt=attempt;
+    const savedAttempt=attempt,wasPending=attempt.quiz?.pending.has(index);
     if(savedAttempt.pendingWave?.index===index)await savedAttempt.pendingWave.read;
     if(attempt!==savedAttempt)return;
     const cached=attempt.waves?.get(index);
@@ -708,10 +713,9 @@
       await request(attemptPath('epoch/'+index));
     if (attempt!==savedAttempt) return;
     if (data.index!==index || !Array.isArray(data.channels) || !data.channels.length) throw new Error('当前评分窗波形不可用。');
-    attempt.unconfirmed?.delete(index);
+    reconcileQuiz(attempt,index,data,wasPending);
     if(!cached||cached!==data)rememberWave(attempt,index,data);
     attempt.index=index;
-    if (validStage(data.previous_stage)) attempt.answers[index]=data.previous_stage;
     if ((attempt.submitted||(attempt.mode==='learn'&&validStage(attempt.answers[index])))) {
       if(validStage(data.own_stage))attempt.answers[index]=data.own_stage;
       if(attempt.mode==='learn'&&validStage(data.first_stage))attempt.first[index]=data.first_stage;
@@ -721,6 +725,11 @@
     $('mode-label').textContent=attempt.submitted?'交卷后复核':modes[attempt.mode]||'睡眠分期';
     $('wave-loading').hidden=true; $('waveform').hidden=false;
     $('save-status').textContent=attempt.answers[index]==='?'?'证据不足':attempt.answers[index]?'本人评分为 '+attempt.answers[index]:'尚未评分';
+    if(attempt.quiz?.failed.has(index)){
+      epoch.recheck=true;
+      epoch.revision=true;
+    }
+    quizStatus(attempt);
     epochNote();
     resetTime();
     renderProgress(); draw();
@@ -752,6 +761,10 @@
       if(desk.exam({mode}))delete options.resume;
       attempt={id:info.attempt_id,mode:info.mode||mode,count:info.count,index:resuming?info.index:0,answers:resuming?info.answers.slice():Array(info.count).fill(null),feedback:Array(info.count).fill(null),disputes:Array(info.count).fill(false),submitted:false,result:null};
       attempt.first=Array(info.count).fill(null);
+      if(attempt.mode==='random'&&options.check_submission){
+        attempt.quiz={pending:new Map(),failed:new Map(),path:attemptPath('answer'),generation};
+        attempt.unconfirmed=new Set();
+      }
       if(apiRoot&&options.wave_views){
         attempt.waves=new Map();attempt.unconfirmed=new Set();
       }
@@ -791,8 +804,127 @@
     catch(e) { report(e); if(attempt)$('save-status').textContent='未能切换，可重试。'; }
     finally { setBusy(false); }
   }
+  // In a blind quiz the stage is local input, not a grading result. Only
+  // allow submission after every displayed choice has a server receipt.
+  function quizSaving(owner=attempt) {
+    return !!owner?.quiz?.pending.size;
+  }
+  function quizUnsaved(owner=attempt) {
+    return quizSaving(owner)||!!owner?.quiz?.failed.size;
+  }
+  function canLeaveQuiz() {
+    if(quizSaving())return false;
+    return !quizUnsaved()||window.confirm('有评分尚未确认保存。离开后只能恢复云端已保存的选择。确定离开？');
+  }
+  function quizStatus(owner) {
+    if(owner!==attempt||!owner.quiz||owner.submitted||owner.confirming||!epoch)return;
+    const {pending,failed,blocked}=owner.quiz, i=owner.index;
+    const local=owner.answers[i];
+    let label=local?(pending.has(i)?'已选 '+local:'已保存 · '+local):'尚未评分';
+    if(pending.size)label+=' · '+(pending.size===1&&pending.has(i)?'保存中…':pending.size+' 窗保存中…');
+    if(failed.size){
+      const j=failed.has(i)?i:failed.keys().next().value;
+      label='第 '+(j+1)+' 窗未确认保存 '+failed.get(j)+'。'+
+        (j===i?'请重选分期，或点下方本窗核对。':'请点下方该窗核对。');
+    }
+    if(blocked)label='测验状态已改变，请回首页查看可恢复的进度。';
+    $('save-status').textContent=label;
+  }
+  // Revisit after a lost receipt: show a confirmed choice only if it is
+  // also the intended one. Never let an older GET undo a local revision.
+  function reconcileQuiz(owner,index,data,wasPending) {
+    const q=owner.quiz;
+    if(!q||owner.submitted){
+      owner.unconfirmed?.delete(index);
+      if(validStage(data.previous_stage))owner.answers[index]=data.previous_stage;
+      return;
+    }
+    if(wasPending||q.pending.has(index))return;
+    if(q.failed.has(index)){
+      if(data.previous_stage!==q.failed.get(index))return;
+      q.failed.delete(index);
+      owner.unconfirmed.delete(index);
+      owner.answers[index]=data.previous_stage;
+    }else if(!owner.answers[index]&&validStage(data.previous_stage)){
+      owner.answers[index]=data.previous_stage;
+    }
+  }
+  function markUnconfirmed(owner,job) {
+    const {index,stage}=job;
+    owner.quiz.failed.set(index,stage);
+    owner.unconfirmed.add(index);
+    owner.waves?.delete(index);
+    owner.answers[index]=null;
+    if(epoch&&owner.index===index){
+      epoch.recheck=true;
+      epoch.revision=true;
+    }
+  }
+  function checkQuizConflict(owner,error) {
+    if(!owner.quiz||error.status!==409)return;
+    // The server verifies every choice again under the grading lock. An
+    // earlier timed-out write could have arrived after the latest receipt.
+    const mismatch=/^第\s*(\d+)\s*窗与已保存的分期不一致/.exec(error.message);
+    if(!mismatch)return;
+    const index=Number(mismatch[1])-1;
+    const stage=owner.answers[index];
+    if(!validStage(stage))return;
+    markUnconfirmed(owner,{index,stage});
+    quizStatus(owner);
+  }
+  async function saveQuiz(owner) {
+    const q=owner.quiz;
+    if(q.running)return;
+    q.running=true;
+    const active=()=>owner===attempt&&generation===q.generation&&!owner.submitted;
+    try{
+      // One POST at a time. Replacing an entry supersedes older receipts
+      // for that window, even if the user changes back to the first value.
+      while(active()&&q.pending.size){
+        const job=q.pending.values().next().value;
+        let error;
+        try{
+          const data=await request(q.path,job);
+          if(data?.ok!==true)throw new Error('评分保存未获确认。');
+        }catch(e){error=e;}
+        if(!active())return;
+        if(error?.status===404||error?.status===409){
+          q.blocked=true;
+          for(const pending of q.pending.values())markUnconfirmed(owner,pending);
+          q.pending.clear();
+          report(error);
+        }else{
+          if(q.pending.get(job.index)!==job)continue;
+          q.pending.delete(job.index);
+          if(error)markUnconfirmed(owner,job);
+        }
+        // No waveform redraw or focus change on a receipt. A delayed
+        // response must not replace a different question or feedback form.
+        if(error)renderProgress();
+        else updateControls();
+        if(!busy)quizStatus(owner);
+      }
+    }finally{q.running=false;}
+  }
+  function chooseQuiz(stage) {
+    const owner=attempt, i=owner.index, q=owner.quiz;
+    if(q.blocked||q.pending.get(i)?.stage===stage)return;
+    const advance=!owner.answers[i]&&!q.failed.has(i)&&!epoch.revision&&
+      $('auto-advance').checked&&!$('note-epoch').querySelector('.qn-toggle[aria-expanded="true"]');
+    clearError();
+    q.failed.delete(i);
+    owner.unconfirmed.delete(i);
+    epoch.recheck=false;
+    owner.answers[i]=stage;
+    q.pending.set(i,{index:i,stage});
+    renderProgress();
+    quizStatus(owner);
+    void saveQuiz(owner);
+    if(advance)return nextGap();
+  }
   async function answer(stage) {
     if(busy||!attempt||attempt.submitted||attempt.confirming||!epoch||!validStage(stage)||viewSide()!=='target') return;
+    if(attempt.quiz)return chooseQuiz(stage);
     clearError(); setBusy(true);
     const index=attempt.index,fresh=!attempt.answers[index]&&!epoch.revision; $('save-status').textContent='正在保存评分…';
     let onward=false;
@@ -902,7 +1034,7 @@
     }
   }
   async function submit() {
-    if (busy||!attempt||attempt.submitted||attempt.answers.some(x=>!x)) return;
+    if (busy||quizUnsaved()||!attempt||attempt.submitted||attempt.answers.some(x=>!x)) return;
     if (!attempt.confirming&&!window.confirm('确认完成本次判读？提交后可逐窗复看，只有一致窗计分。')) return;
     clearError(); setBusy(true);
     try {
@@ -918,7 +1050,8 @@
     } catch(e) {
       report(e);
       if(attempt&&!attempt.submitted&&apiRoot){
-        attempt.confirming=!e.status||e.status>=500;
+        attempt.confirming=!e.status||e.status===200||e.status>=500;
+        checkQuizConflict(attempt,e);
         if(epoch)epoch.recheck=true;
         renderProgress();
       }
@@ -951,7 +1084,7 @@
     for(const id of ['accuracy','score-detail','result-evidence-summary','result-evidence-misses'])$(id).textContent='';
   }
   async function back(abandon=false) {
-    if(busy) return;
+    if(busy||!canLeaveQuiz()) return;
     if(abandon&&attempt?.submitted){
       attempt.reviewIndex=attempt.index;epoch=null;window.academyMeasure?.reset();clearError();show('result');renderResults(attempt.result);updateControls();window.scrollTo(0,0);return;
     }
@@ -1174,6 +1307,7 @@
   });
   $('logout').addEventListener('click',async()=>{
     if(busy)return;
+    if(!canLeaveQuiz())return;
     if(attempt&&!attempt.submitted&&attempt.answers.some(Boolean)&&!window.confirm(
       options?.recoverable&&desk.exam(attempt)?'开卷 3 小时内可重新登录继续测验。确认退出？':'退出登录会结束当前尚未提交的训练。'))return;
     if(attempt?.disputes?.some(Boolean)&&!window.confirm('退出会清除本页疑义标记。请确认已按需导出。'))return;
