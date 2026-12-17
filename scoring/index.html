@@ -2,27 +2,28 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-UTRPBEnsbYU98GI6nkNhxCMyqGXe/BA1yePNaybtMn4='; style-src 'self' 'sha256-TG7JAh/UVrl29xRBJWkYqzSLj2O5rcNXPFgizoXnxgw='; connect-src https://1301866011-ic8x389wkc.ap-beijing.tencentscf.com; img-src 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; base-uri 'none'; object-src 'none'; form-action 'none'; script-src 'self' 'sha256-UTRPBEnsbYU98GI6nkNhxCMyqGXe/BA1yePNaybtMn4='; style-src 'self' 'sha256-TG7JAh/UVrl29xRBJWkYqzSLj2O5rcNXPFgizoXnxgw='; connect-src https://1301866011-ic8x389wkc.ap-beijing.tencentscf.com; img-src 'self'; font-src 'self'">
   <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex,nofollow,noarchive">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#163c48">
-  <title>X-SleepLab · 睡眠分期学院</title>
-  <link rel="stylesheet" href="style.css">
+  <meta name="theme-color" content="#1e3347">
+  <title>X-Sleep Lab · 睡眠分期学院</title>
+  <link rel="stylesheet" href="../css/wordmark.css">
+  <link rel="stylesheet" href="style.css?v=20261218">
   <link rel="stylesheet" href="atlas.css">
   <link rel="stylesheet" href="feedback.css">
   <link rel="stylesheet" href="home.css">
   <link rel="stylesheet" href="desk.css">
   <script defer src="home.js"></script>
-  <script defer src="atlas.js"></script>
+  <script defer src="atlas.js?v=20261218"></script>
   <script defer src="feedback.js"></script>
   <script defer src="measure.js"></script>
   <script defer src="desk.js"></script>
-  <script defer src="app.js?v=20261213-quiz"></script>
+  <script defer src="app.js?v=20261218"></script>
 </head>
 <body>
 <header class="site-header">
-  <div class="brand"><span class="brand-mark" aria-hidden="true">∿</span><span>X-SleepLab <small>SCORING ACADEMY</small></span></div>
+  <div class="brand"><span class="site-title"><span class="x-letter">X</span>-Sleep Lab</span><small>SCORING ACADEMY</small></div>
   <div class="account" id="account" hidden><span id="student-name"></span><button id="logout" class="quiet">退出</button></div>
 </header>
 <main>
@@ -175,11 +176,11 @@
         <div class="toolbar" aria-label="波形显示选项">
           <label>时间窗 <select id="zoom"><option value="30">30 s</option><option value="10">10 s</option><option value="5">5 s</option></select></label>
           <label>起点 <select id="window-start"><option value="0">0 s</option></select></label>
-          <label>增益 <select id="gain"><option value=".25">0.25×</option><option value=".33">0.33×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+          <label>增益 <select id="gain" title="1× 时 EEG 显示 ±100 µV，0.5× 时显示 ±200 µV。增益只影响显示。"><option value=".25">0.25×</option><option value=".33">0.33×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
           <label>行高 <select id="density"><option value="fit">自动</option><option value="64">标准</option><option value="90">细节</option></select></label>
           <label class="check" title="用每个导联在 30 秒内的平均值作为显示基线"><input type="checkbox" id="center" checked> 居中</label>
           <label class="check"><input type="checkbox" id="wide"> 全宽</label>
-          <label class="check" title="F3 与 F4 显示基线上下各 37.5 µV，两条虚线相距 75 µV"><input type="checkbox" id="frontal-scale"> 75 µV 标尺</label>
+          <label class="check" title="F3 与 F4 显示基线上下各 37.5 µV，两条虚线相距 75 µV"><input type="checkbox" id="frontal-scale"> 75 µV 峰峰值标尺</label>
           <label class="check"><input type="checkbox" id="low-glare"> 低眩光</label>
         </div>
         <div class="plot-wrapper">
@@ -273,6 +274,6 @@
   <div class="desk-heading"><h2 id="desk-dialog-title">学习工具</h2><button type="button" class="quiet" id="desk-close">关闭</button></div>
   <div id="desk-body"></div>
 </dialog>
-<footer>X-SleepLab · Sleep Scoring Academy</footer>
+<footer><span class="footer-brand-name">X-Sleep Lab</span> · Sleep Scoring Academy</footer>
 </body>
 </html>

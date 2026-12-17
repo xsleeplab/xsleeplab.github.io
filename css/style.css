@@ -1,5 +1,6 @@
 /* X-Sleep Lab — Main Stylesheet */
 /* Morandi Deep Blue Palette · Space Grotesk · DM Sans */
+@import url("wordmark.css");
 
 /* ==================== CUSTOM PROPERTIES ==================== */
 :root {
@@ -82,27 +83,6 @@ body {
   align-items: center;
   height: 68px;
 }
-
-.site-title {
-  font-family: var(--font-brand);
-  font-size: 1.52rem;
-  font-weight: 700;
-  color: var(--color-white);
-  text-decoration: none;
-  letter-spacing: 0.02em;
-  display: flex;
-  align-items: baseline;
-  gap: 0;
-  flex-shrink: 0;
-}
-
-.site-title .x-letter {
-  color: var(--color-accent);
-  font-size: 1.82rem;
-  font-weight: 800;
-}
-
-.site-title:hover { opacity: 0.88; }
 
 .main-nav {
   display: flex;
@@ -1326,11 +1306,8 @@ em { color: var(--color-text-light); }
 }
 
 .footer-brand-name {
-  font-family: var(--font-brand);
   font-size: 1.5rem;
-  font-weight: 700;
   color: var(--color-white);
-  letter-spacing: 0.02em;
   margin-bottom: 12px;
 }
 
@@ -1595,19 +1572,6 @@ em { color: var(--color-text-light); }
 
 /* ==================== CHINESE FONT OVERRIDES ==================== */
 /* Ma Shan Zheng (楷体) for hero/display titles · Noto Serif SC for section headings */
-
-/* Keep nav logo (X-Sleep Lab) identical in both languages */
-html[lang="zh-CN"] .site-title {
-  font-family: var(--font-brand);
-  font-size: 1.52rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-html[lang="zh-CN"] .site-title .x-letter {
-  font-size: 1.82rem;
-  font-weight: 800;
-}
 
 /* Hero & large display titles */
 html[lang="zh-CN"] h1,

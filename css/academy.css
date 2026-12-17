@@ -8,8 +8,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 nav,main,footer{width:min(100% - 64px,1136px);margin:auto}
 nav,.action,footer,figcaption,.back{display:flex;align-items:center}
 nav{height:68px;gap:26px;font-size:15px}
-.brand{margin-right:auto;font-size:24px;font-weight:700;letter-spacing:.01em}
-.brand span{font-size:1.18em;color:#8aacbf}
+.brand{margin-right:auto}
 .back{gap:8px;color:#e5edf1}
 .back:hover{text-decoration:underline;text-underline-offset:4px}
 #academy-lang{background:transparent;border:1px solid #8399aa;border-radius:7px;min-width:62px;padding:7px 12px}
@@ -49,7 +48,6 @@ footer{color:#5a7080;padding:20px 0;margin-block:0;border-top:1px solid #c8d8e4;
 }
 @media(max-width:520px){
   nav{gap:12px;font-size:13px;height:60px}
-  .brand{font-size:18px}
   .back{gap:4px}
   #academy-lang{min-width:48px;padding-inline:8px}
   h1{font-size:clamp(37px,10.8vw,48px);margin:10px 0 14px}
@@ -61,9 +59,12 @@ footer{color:#5a7080;padding:20px 0;margin-block:0;border-top:1px solid #c8d8e4;
   figcaption{font-size:16px}
   footer{font-size:12px}
 }
+@media(max-width:385px){
+  .back{width:36px;height:36px;justify-content:center;font-size:19px}
+  .back [data-zh]{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+}
 @media(max-width:355px){
   nav,main,footer{width:calc(100% - 28px)}
   nav{gap:8px;font-size:12px}
-  .brand{font-size:16px}
   figure{padding:14px}
 }

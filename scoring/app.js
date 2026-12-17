@@ -12,7 +12,7 @@
     W:'先看 O1/O2 的枕区优势节律是否持续超过半窗，再比较眼睑活动、扫视和颏肌基线。睁眼清醒也可能没有明显 α 节律。',
     N1:'若清醒时枕区 α 明显，比较前窗，看它是否已被低幅混合频率活动替代超过半窗。若原本就缺乏明显 α，另查背景减慢、顶尖波和慢眼动。不能凭缺少 α 就判 N1。',
     N2:'判定起始时，检查前窗后半和本窗前半，中央区找 11–16 Hz、至少 0.5 秒的纺锤，额区查不伴觉醒的 K 复合波。若已进入 N2，背景延续且没有觉醒或转期证据，本窗可以不再出现纺锤。',
-    N3:'先确认额区参考导联。逐个核对 0.5–2 Hz 慢波的峰峰值是否达到 75 µV，再看整窗合格慢波能否累计到 6 秒。排除眼动和漂移。',
+    N3:'先确认额区参考导联。逐个核对 0.5–2 Hz 慢波的峰峰值是否超过 75 µV，再看整窗合格慢波能否累计到 6 秒。排除眼动和漂移。',
     REM:'明确 REM 要联合低幅混合频率脑电、低颏肌张力及快速眼动判读。与前窗比较，若已建立 REM 且低肌电和脑电背景延续，未见觉醒或转期，本窗可以没有快速眼动。'
   };
   function contrast(a,b){
@@ -1278,9 +1278,11 @@
       ctx.moveTo(cx-3,cy);ctx.lineTo(cx+3,cy);ctx.moveTo(cx,cy);ctx.lineTo(cx,cy-dy);ctx.moveTo(cx-3,cy-dy);ctx.lineTo(cx+3,cy-dy);ctx.stroke();
       ctx.fillStyle=palette.units;ctx.font='10px system-ui';ctx.fillText(nice(cal)+'µV',cx+5,middle,right-14);
       if(clipped){
-        const pct=Math.round(100*clipped/Math.max(1,b-a-missing));
-        ctx.fillStyle=palette.warnBg;ctx.fillRect(Math.max(left,left+plotW-70),rowTop+1,Math.min(70,plotW),13);
-        ctx.fillStyle=palette.warnInk;ctx.fillText('超量程 '+pct+'%',Math.max(left+2,left+plotW-68),rowTop+8,Math.min(65,plotW-4));
+        const share=100*clipped/Math.max(1,b-a-missing);
+        const pct=share<.1?'<0.1':share>99.9&&share<100?'>99.9':nice(Math.round(10*share)/10);
+        const tagWidth=Math.min(86,plotW),tagX=left+plotW-tagWidth;
+        ctx.fillStyle=palette.warnBg;ctx.fillRect(tagX,rowTop+1,tagWidth,13);
+        ctx.fillStyle=palette.warnInk;ctx.fillText('超出范围 '+pct+'%',tagX+3,rowTop+8,tagWidth-6);
       }
     });
     ctx.strokeStyle=palette.grid;ctx.beginPath();ctx.moveTo(left,height-bottom);ctx.lineTo(left+plotW,height-bottom);ctx.stroke();
@@ -1289,12 +1291,16 @@
     for(let t=0;t<=zoom;t+=labelStep)ctx.fillText((origin+start+t)+' s',left+plotW*t/zoom,height-12);
     if(zoom%labelStep)ctx.fillText((origin+start+zoom)+' s',left+plotW,height-12);
     const rulerNote=!showScale?'':scaleOverflow?'75 µV 标尺超出当前量程，请将增益降至 2× 或更低。':
-      scaleVisible?'额区虚线位于显示基线上下各 37.5 µV，相距 75 µV。请量同一波的峰谷差，波形无需同时穿过两条线。':
+      scaleVisible?'额区两条虚线距基线各 37.5 µV，间距 75 µV。请量同一波的峰谷差，无需同时跨过两条线。':
       '未找到以微伏为单位的 F3 或 F4，无法显示标尺。';
-    $('wave-note').textContent=rulerNote+(view==='target'?'':'邻窗仅供观察，评分和证据仍属本题。')+
+    const advice=!centered?'勾选“居中”可减小基线偏移的影响。':
+      gain===1?'将增益降到 0.5× 可把 EEG 显示范围扩大至 ±200 µV。':
+      gain>.25?'降低增益可查看更多波峰和波谷。':'当前已是最低增益。';
+    const rangeNote=totalClipped?'“超出范围”表示该导联当前时段内超出显示范围的采样点占比。'+advice:'';
+    $('wave-note').textContent=rangeNote+rulerNote+(view==='target'?'':'邻窗仅供观察，评分和证据仍属本题。')+
       (centered?'以各导联 30 s 均值居中，原始电位不变。':'以 0 µV 为基线。')+
       (envelope?' 密集采样保留每像素极值。':' 原始采样轨迹。')+
-      (totalClipped?' 部分信号超显示量程，请降低增益。':'')+(totalMissing?' 缺失值以断线显示。':'');
+      (totalMissing?' 缺失值以断线显示。':'');
     window.academyMeasure?.render({canvas,channels,origin,start,zoom,left,plotW,top,rowH,width,height,dark});
   }
 

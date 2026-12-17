@@ -91,7 +91,7 @@
           ctx.lineWidth=1.3;ctx.strokeStyle='white';ctx.stroke();
         }
       }
-      if(cut){clipped=true;ctx.fillStyle='#9b5603';ctx.fillText('超量程',left-41,top+9,37);}
+      if(cut){clipped=true;ctx.fillStyle='#9b5603';ctx.fillText('超出范围',6,top+7,left-12);}
     }
     ctx.textAlign='center';ctx.fillStyle='#526773';ctx.font='11px system-ui';
     const step=widthSec===30?(wide<400?(lesson?15:10):5):lesson?1:(wide<400?5:2);
@@ -209,7 +209,7 @@
               if(questionNote)pane.append(questionNote({kind:'atlas',index:deck[pos][id]},'真实波形图解 · '+card.title));
               return {pane,draw:()=>{
                 const cut=plot(canvas,rows,scales,zoom?card.start:0,zoom?10:30,0,zoom?null:card.start);
-                line.textContent=(cut?'部分波峰超量程。':'')+'同名导联使用相同量程 · '+(zoom?'局部放大':'浅绿区显示局部位置');
+                line.textContent=(cut?'部分波形超出显示范围。':'')+'同名导联使用相同量程 · '+(zoom?'局部放大':'浅绿区显示局部位置');
               }};
             });
             content.replaceChildren(prompt,...views.map(v=>v.pane));
@@ -309,7 +309,7 @@
       content.replaceChildren(diagram,aside);
       redraw=()=>{
         const clipped=plot(canvas,rows,scales,focus?card.start:0,focus?10:30,side==='before'?-30:side==='after'?30:0,open&&!focus&&side==='target'?card.start:null);
-        note.textContent='256 Hz · 各窗分别居中，同一导联跨窗量程一致。'+(clipped?'少量波峰超出量程。':'')+
+        note.textContent='256 Hz · 各窗分别居中，同一导联跨窗量程一致。'+(clipped?'部分波形超出显示范围。':'')+
           (open?(focus?'放大区域仅供定位，分期请看完整 30 秒。':side==='target'?'浅绿区为建议观察区间，未经逐事件人工标注。':'前后窗仅供参考，右侧讲解始终指目标窗。'):'');
       };
       redraw();
